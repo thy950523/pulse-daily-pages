@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Pulse 每日健康报告</title>
+<style>
+  :root {
+    --bg: #F4F6F5;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --ink2: #334155;
+    --muted: #64748B;
+    --muted2: #94A3B8;
+    --border: rgba(15, 23, 42, 0.07);
+    --teal: #0D9488;
+    --teal-soft: #ECFDF5;
+    --teal-ink: #047857;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --amber-ink: #B45309;
+    --red: #DC2626;
+    --red-soft: #FEE2E2;
+    --red-ink: #B91C1C;
+    --blue: #0284C7;
+    --blue-soft: #E0F2FE;
+    --blue-ink: #0369A1;
+    --slate-soft: #F1F5F9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 18px 16px 40px 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lock-screen {
+    max-width: 420px;
+    margin: 18vh auto 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  }
+  .lock-title { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .lock-sub { font-size: 13.5px; color: var(--muted); }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 4px 2px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .pill-orange { background: var(--amber-soft); color: var(--amber-ink); }
+  .pill-green { background: var(--teal-soft); color: var(--teal-ink); }
+  .pill-red { background: var(--red-soft); color: var(--red-ink); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue-ink); }
+  .pill-neutral { background: var(--slate-soft); color: var(--ink2); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .title { font-size: 25px; }
+  }
+
+  .panel {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .panel-title { font-size: 16px; font-weight: 800; color: #1E293B; }
+  .panel-meta { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hero-num {
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.04;
+    margin-bottom: 8px;
+  }
+  .hero-unit {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 2px;
+    margin-right: 4px;
+  }
+  .subrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-bar {
+    display: flex;
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    margin: 2px 0 8px 0;
+  }
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-cell {
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 6px 7px;
+  }
+  .stage-cell-k { color: var(--muted); display: flex; align-items: center; gap: 4px; font-size: 11px; }
+  .stage-cell-v { font-weight: 800; color: var(--ink); font-size: 13px; margin-top: 2px; }
+  .sw { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+
+  .chart-wrap { margin-top: auto; padding-top: 4px; }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted2);
+    margin-bottom: 4px;
+  }
+  .chart-tip {
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 700;
+    min-height: 18px;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vital-box {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+  }
+  .vital-name { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .vital-val {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .vital-unit { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .vital-note { font-size: 12px; font-weight: 600; margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .insight-list { display: flex; flex-direction: column; gap: 10px; }
+  .insight-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F8FAFC;
+  }
+  .ins-bar { width: 4px; border-radius: 4px; flex-shrink: 0; }
+  .ins-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; flex-wrap: wrap; }
+  .ins-headline { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .ins-desc { font-size: 13.5px; color: var(--ink2); line-height: 1.55; }
+
+  .wk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .wk-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .wk-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .wk-type { font-weight: 800; color: var(--ink); }
+  .wk-meta { font-size: 12px; color: var(--muted); }
+  .wk-empty { font-size: 13px; color: var(--muted); background: #F8FAFC; padding: 10px 12px; border-radius: 10px; margin-top: 8px; }
+  .wk-recent-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 12px; margin-bottom: 6px; }
+
+  .action-card {
+    background: linear-gradient(135deg, #0F292E 0%, #134E4A 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 6px 18px rgba(15, 41, 46, 0.16);
+  }
+  .action-eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #5EEAD4;
+    margin-bottom: 6px;
+  }
+  .action-text { font-size: 16px; line-height: 1.6; color: #F0FDFA; }
+  .action-text strong {
+    color: #FFFFFF;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: rgba(94, 234, 212, 0.65);
+    text-underline-offset: 3px;
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 7px 3px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 3px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  tr.row-today td { font-weight: 700; color: var(--ink); background: #F0FDFA; }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted2);
+    padding: 2px 4px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="lock-screen">
+    <div class="lock-title">正在本地解密健康报告…</div>
+    <div class="lock-sub">数据仅在你的浏览器内存中解密，不经过任何服务器</div>
+  </div>
+</div>
+
+<script>
+const SLUG = "r_18cdc048af52";
+const IV_B64 = "1vZZTVIuIZ74oRWV";
+const CT_B64 = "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";
+
+function b64ToBytes(b64) {
+  const s = atob(b64);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+function b64UrlToBytes(u) {
+  let s = u.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return b64ToBytes(s);
+}
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function mdBold(str) {
+  return esc(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+function colorMap(c) {
+  return ({
+    orange: { pill: 'pill-orange', bar: '#F59E0B' },
+    green: { pill: 'pill-green', bar: '#10B981' },
+    red: { pill: 'pill-red', bar: '#EF4444' },
+    blue: { pill: 'pill-blue', bar: '#0EA5E9' },
+    neutral: { pill: 'pill-neutral', bar: '#94A3B8' },
+  })[c] || { pill: 'pill-neutral', bar: '#94A3B8' };
+}
+
+function renderSleepBars(sleeps) {
+  if (!sleeps || !sleeps.length) return '<div class="panel-meta">暂无 7 日睡眠数据</div>';
+  const maxM = Math.max(540, ...sleeps.map(x => x.total_sleep_min || 0));
+  const bw = 24, gap = 12, ch = 56, top = 6;
+  const w = sleeps.length * bw + (sleeps.length - 1) * gap;
+  const refY = (top + ch - (450 / maxM) * ch).toFixed(1);
+  let bars = '';
+  sleeps.forEach((s, idx) => {
+    const x = idx * (bw + gap);
+    const mins = s.total_sleep_min || 0;
+    const h = Math.max(6, (mins / maxM) * ch);
+    const y = top + ch - h;
+    const isLast = idx === sleeps.length - 1;
+    const fill = isLast ? '#0D9488' : (mins >= 450 ? '#99D5CF' : '#CBD5E1');
+    const day = (s.wake_date || '').slice(8, 10);
+    const hm = Math.floor(Math.round(mins)/60) + 'h' + String(Math.round(mins)%60).padStart(2,'0') + 'm';
+    const tip = `${s.wake_date.slice(5)}：实睡 ${hm} · 深睡 ${s.deep_min ? s.deep_min.toFixed(0)+'m' : '—'} · 效率 ${s.efficiency_pct ? s.efficiency_pct.toFixed(0)+'%' : '—'}`;
+    bars += `<g class="sbar" data-tip="${esc(tip)}" style="cursor:pointer">
+      <rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${fill}"/>
+      <text x="${x + bw/2}" y="${top + ch + 16}" text-anchor="middle" font-size="11" font-weight="${isLast?'700':'500'}" fill="${isLast?'#0F172A':'#94A3B8'}">${day}</text>
+    </g>`;
+  });
+  return `<svg width="100%" viewBox="0 0 ${w} ${top + ch + 20}" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="${refY}" x2="${w}" y2="${refY}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>
+    ${bars}
+  </svg>`;
+}
+
+function renderWeightChart(weights) {
+  if (!weights || weights.length < 2) return '<div class="panel-meta">样本累积中，连续上秤后展示趋势线</div>';
+  const w = 260, h = 62, top = 16, bot = 54;
+  const vals = weights.map(x => x.weight_kg);
+  const lo = Math.min(...vals) - 0.5;
+  const hi = Math.max(...vals) + 0.5;
+  const pts = weights.map((item, i) => {
+    const x = 12 + i * ((w - 24) / (weights.length - 1));
+    const y = top + (1 - (item.weight_kg - lo) / Math.max(0.1, hi - lo)) * (bot - top);
+    return { x, y, ...item };
+  });
+  const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${pts[0].x.toFixed(1)},${h} ${poly} ${pts[pts.length-1].x.toFixed(1)},${h}`;
+  let peak = pts[0];
+  pts.forEach(p => { if (p.weight_kg > peak.weight_kg) peak = p; });
+  const last = pts[pts.length - 1];
+  const mid = pts[Math.floor(pts.length / 2)];
+  const dots = pts.map((p, idx) => {
+    const isLast = idx === pts.length - 1;
+    const tip = `${p.date.slice(5)}：${p.weight_kg.toFixed(1)} kg${p.body_fat_pct != null ? ' · 体脂 ' + p.body_fat_pct.toFixed(1) + '%' : ''}`;
+    return `<circle class="wdot" data-tip="${esc(tip)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast?5:3.5}" fill="${isLast?'#0284C7':'#38BDF8'}" stroke="#FFFFFF" stroke-width="1.8" style="cursor:pointer"/>`;
+  }).join('');
+  return `<svg width="100%" viewBox="0 0 ${w} ${h + 20}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.22"/><stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.01"/></linearGradient></defs>
+    <polygon points="${area}" fill="url(#wg)"/>
+    <polyline points="${poly}" fill="none" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${peak.x.toFixed(1)}" y="${(peak.y - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">${peak.weight_kg.toFixed(1)}</text>
+    ${dots}
+    <text x="${pts[0].x.toFixed(1)}" y="${h + 15}" font-size="11" fill="#94A3B8">${pts[0].date.slice(5)}</text>
+    <text x="${(w/2).toFixed(1)}" y="${h + 15}" text-anchor="middle" font-size="11" fill="#94A3B8">${mid.date.slice(5)}</text>
+    <text x="${(w - 6).toFixed(1)}" y="${h + 15}" text-anchor="end" font-size="11" font-weight="700" fill="#0F172A">${last.date.slice(5)}</text>
+  </svg>`;
+}
+
+function renderStepsBars(matrix, yesterdayDate) {
+  if (!matrix || !matrix.length) return '<div class="panel-meta">暂无 7 日步数数据</div>';
+  const maxSt = Math.max(10000, ...matrix.map(x => x.steps || 0));
+  const bw = 28, gap = 14, ch = 58, top = 6;
+  const w = matrix.length * bw + (matrix.length - 1) * gap;
+  const refY = (top + ch - (8000 / maxSt) * ch).toFixed(1);
+  let bars = '';
+  matrix.forEach((r, idx) => {
+    const x = idx * (bw + gap);
+    const st = r.steps || 0;
+    const h = st > 0 ? Math.max(6, (st / maxSt) * ch) : 3;
+    const y = top + ch - h;
+    const isYest = r.date === yesterdayDate;
+    const isToday = idx === matrix.length - 1;
+    const fill = isYest ? '#0284C7' : (isToday ? '#0D9488' : (st >= 8000 ? '#93C5FD' : '#CBD5E1'));
+    const day = (r.date || '').slice(8, 10);
+    const wNames = (r.workouts || []).map(wk => wk.workout_type).join('、');
+    const tip = `${r.mmdd}：${st ? st.toLocaleString() + ' 步' : '暂未同步'} · 活动 ${r.active_kcal != null ? Math.round(r.active_kcal)+' kcal' : '—'} · 锻炼 ${r.exercise_min != null ? Math.round(r.exercise_min)+'m' : '—'}${wNames ? ' · 运动：' + wNames : ''}`;
+    bars += `<g class="stbar" data-tip="${esc(tip)}" style="cursor:pointer">
+      <rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${fill}"/>
+      <text x="${x + bw/2}" y="${top + ch + 16}" text-anchor="middle" font-size="11" font-weight="${(isYest||isToday)?'700':'500'}" fill="${(isYest||isToday)?'#0F172A':'#94A3B8'}">${day}</text>
+    </g>`;
+  });
+  return `<svg width="100%" viewBox="0 0 ${w} ${top + ch + 20}" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="${refY}" x2="${w}" y2="${refY}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>
+    ${bars}
+  </svg>`;
+}
+
+function renderWorkoutRow(wk, showDate) {
+  const dur = wk.duration_min != null ? `${Math.round(wk.duration_min)} 分钟` : '';
+  const kcal = wk.active_kcal != null ? `${Math.round(wk.active_kcal)} kcal` : '';
+  const dist = wk.distance_km != null && wk.distance_km > 0 ? `${Number(wk.distance_km).toFixed(2)} km` : '';
+  const hr = wk.avg_hr_bpm != null ? `均心率 ${Math.round(wk.avg_hr_bpm)}` : '';
+  const details = [dur, kcal, dist, hr].filter(Boolean).join(' · ');
+  const dateTag = showDate && wk.workout_date ? `<span class="chip pill-neutral">${esc(wk.workout_date.slice(5))}</span>` : '';
+  return `<div class="wk-item">
+    <div class="wk-left">${dateTag}<span class="wk-type">${esc(wk.workout_type || '体能训练')}</span></div>
+    <div class="wk-meta">${esc(details || '已记录')}</div>
+  </div>`;
+}
+
+function renderApp(data) {
+  const m = data.morning;
+  const s = data.series;
+  const a = data.analysis;
+  const sl = m.sleep_last_night || {};
+  const wt = m.weight_trend || {};
+  const act = m.activity_yesterday || {};
+  const daily = act.daily_summary || {};
+  const rec = m.recovery_and_other_vitals || {};
+
+  document.title = `Pulse 健康简报 · ${data.date_zh}`;
+  const stCls = colorMap(a.status_color).pill;
+
+  // Sleep hero
+  let sleepNumHtml = '暂未同步';
+  if (sl.available && sl.total_sleep_min != null) {
+    const tm = Math.round(sl.total_sleep_min);
+    sleepNumHtml = `${Math.floor(tm/60)}<span class="hero-unit">h</span>${String(tm%60).padStart(2,'0')}<span class="hero-unit">m</span>`;
+  }
+  const slDelta = sl.delta_vs_7d_avg_min;
+  const slDeltaChip = slDelta != null
+    ? `<span class="chip ${slDelta >= 0 ? 'pill-green' : 'pill-orange'}">${slDelta >= 0 ? '+' : ''}${Math.round(slDelta)}m vs 7日均</span>`
+    : '';
+  const slWin = sl.available ? `${(sl.sleep_start||'').slice(11,16)} → ${(sl.sleep_end||'').slice(11,16)}` : '';
+  let stageHtml = '';
+  if (sl.available && sl.has_stages) {
+    const dp = sl.deep_pct || 0, rp = sl.rem_pct || 0, cp = sl.core_pct || 0;
+    stageHtml = `
+      <div class="stage-bar">
+        <div style="background:#3B5BDB;width:${dp}%"></div>
+        <div style="background:#10B981;width:${rp}%"></div>
+        <div style="background:#67E8F9;width:${cp}%"></div>
+      </div>
+      <div class="stage-grid">
+        <div class="stage-cell"><div class="stage-cell-k"><span class="sw" style="background:#3B5BDB"></span>深睡</div><div class="stage-cell-v">${(sl.deep_min||0).toFixed(0)}m <span style="font-size:10.5px;color:#64748B">${dp.toFixed(0)}%</span></div></div>
+        <div class="stage-cell"><div class="stage-cell-k"><span class="sw" style="background:#10B981"></span>REM</div><div class="stage-cell-v">${(sl.rem_min||0).toFixed(0)}m <span style="font-size:10.5px;color:#64748B">${rp.toFixed(0)}%</span></div></div>
+        <div class="stage-cell"><div class="stage-cell-k"><span class="sw" style="background:#67E8F9"></span>核心</div><div class="stage-cell-v">${(sl.core_min||0).toFixed(0)}m</div></div>
+        <div class="stage-cell"><div class="stage-cell-k"><span class="sw" style="background:#CBD5E1"></span>清醒</div><div class="stage-cell-v">${(sl.awake_min||0).toFixed(0)}m</div></div>
+      </div>`;
+  }
+
+  // Weight hero
+  const weightNumHtml = wt.available && wt.latest_weight_kg != null
+    ? `${wt.latest_weight_kg.toFixed(1)}<span class="hero-unit">kg</span>`
+    : '暂未同步';
+  const wMeta = wt.available
+    ? (wt.is_measured_today ? `${(wt.measured_at||'').slice(11,16)} 实测` : `${(wt.measure_date||'').slice(5)} 实测`)
+    : '未记录';
+  const wDeltaChip = wt.delta_vs_prev_kg != null
+    ? `<span class="chip ${wt.delta_vs_prev_kg <= 0 ? 'pill-green' : 'pill-orange'}">${wt.delta_vs_prev_kg > 0 ? '+' : ''}${wt.delta_vs_prev_kg.toFixed(1)} kg</span><span>较上次 ${(wt.prev_measure_date||'').slice(5)}</span>`
+    : '';
+  const bfChip = wt.latest_body_fat_pct != null ? `<span class="chip pill-neutral">体脂 ${wt.latest_body_fat_pct.toFixed(1)}%</span>` : '';
+  const ma7Text = wt.ma7_kg != null ? `MA7 ${wt.ma7_kg.toFixed(1)} kg (${wt.ma7_sample_days}天)` : '';
+  const peakDiff = (s.peak_weight_90d && wt.latest_weight_kg != null)
+    ? `累计 ${(wt.latest_weight_kg - s.peak_weight_90d.weight_kg).toFixed(1)} kg`
+    : '';
+
+  // Steps & ALL workout types module
+  const ySteps = daily.steps;
+  const stAvg = s.steps_7d_avg;
+  const stDelta = (ySteps != null && stAvg != null) ? (ySteps - stAvg) : null;
+  const stDeltaChip = stDelta != null
+    ? `<span class="chip ${stDelta >= 0 ? 'pill-green' : 'pill-orange'}">${stDelta >= 0 ? '+' : ''}${stDelta.toLocaleString()} vs 7日均</span>`
+    : '';
+  const todayRow = (s.matrix_7d || []).length ? s.matrix_7d[s.matrix_7d.length - 1] : null;
+  const todayStepsBadge = todayRow && todayRow.steps != null
+    ? `<span class="chip pill-neutral">今日已走 ${todayRow.steps.toLocaleString()} 步</span>`
+    : '';
+
+  const allDayWorkouts = [
+    ...(act.workouts || []).map(w => ({ ...w, _tag: (act.yesterday_date||'').slice(5) })),
+    ...(act.today_morning_workouts || []).map(w => ({ ...w, _tag: '今晨' })),
+  ];
+  let workoutsHtml = '';
+  if (allDayWorkouts.length) {
+    workoutsHtml = `<div class="wk-list">${allDayWorkouts.map(w => renderWorkoutRow({ ...w, workout_date: '2026-' + w._tag }, false)).join('')}</div>`;
+  } else {
+    workoutsHtml = `<div class="wk-empty">昨日（${esc((act.yesterday_date||'').slice(5))}）无专项体能训练记录，以日常步数活动为主。</div>`;
+  }
+  const recentWks = s.recent_workouts || [];
+  let recentWkHtml = '';
+  if (recentWks.length) {
+    recentWkHtml = `<div class="wk-recent-title">近期全类型运动记录（不限项目，最近 ${recentWks.length} 次）</div>
+      <div class="wk-list">${recentWks.map(w => renderWorkoutRow(w, true)).join('')}</div>`;
+  }
+
+  // Vitals cards (4 core physiological cards; steps/distance already highlighted above)
+  const rhrD = rec.resting_hr_delta;
+  const hrvD = rec.hrv_delta;
+  const vitalsHtml = `
+    <div class="vital-box">
+      <div class="vital-name">静息心率 RHR</div>
+      <div class="vital-val">${rec.resting_hr_bpm != null ? Math.round(rec.resting_hr_bpm) : '—'}<span class="vital-unit">bpm</span></div>
+      <div class="vital-note" style="color:${rhrD != null && rhrD >= 2 ? '#D97706' : '#64748B'}">${rhrD != null ? (rhrD >= 0 ? '↑ +' : '↓ ') + rhrD.toFixed(1) + ' vs 7日均' : '—'}</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-name">心率变异性 HRV</div>
+      <div class="vital-val">${rec.hrv_ms != null ? rec.hrv_ms.toFixed(1) : '—'}<span class="vital-unit">ms</span></div>
+      <div class="vital-note" style="color:${hrvD != null && hrvD >= 0 ? '#059669' : '#D97706'}">${hrvD != null ? (hrvD >= 0 ? '↑ +' : '↓ ') + hrvD.toFixed(1) + ' vs 7日均' : '—'}</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-name">血氧 SpO₂</div>
+      <div class="vital-val">${rec.blood_oxygen_pct != null ? rec.blood_oxygen_pct.toFixed(1) : '—'}<span class="vital-unit">%</span></div>
+      <div class="vital-note">正常参考 ≥ 95%</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-name">呼吸率</div>
+      <div class="vital-val">${rec.respiratory_rate != null ? rec.respiratory_rate.toFixed(1) : '—'}<span class="vital-unit">次/分</span></div>
+      <div class="vital-note">夜间稳态</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-name">昨日活动能量</div>
+      <div class="vital-val">${daily.active_kcal != null ? Math.round(daily.active_kcal) : '—'}<span class="vital-unit">kcal</span></div>
+      <div class="vital-note">锻炼 ${daily.exercise_min != null ? Math.round(daily.exercise_min) + ' 分钟' : '—'}</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-name">昨日距离 / 站立</div>
+      <div class="vital-val">${daily.distance_km != null ? daily.distance_km.toFixed(1) : '—'}<span class="vital-unit">km</span></div>
+      <div class="vital-note">站立 ${daily.stand_hours != null ? daily.stand_hours + ' 小时' : '—'}</div>
+    </div>`;
+
+  // Insights
+  const insHtml = (a.insights || []).map(item => {
+    const cm = colorMap(item.color);
+    return `<div class="insight-item">
+      <div class="ins-bar" style="background:${cm.bar}"></div>
+      <div>
+        <div class="ins-head">
+          <span class="chip ${cm.pill}">${esc(item.tag)}</span>
+          <span class="ins-headline">${esc(item.headline)}</span>
+        </div>
+        <div class="ins-desc">${mdBold(item.evidence)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 7-day table
+  const rowsHtml = (s.matrix_7d || []).slice().reverse().map((r, i) => `
+    <tr class="${i===0?'row-today':''}">
+      <td>${esc(r.mmdd)}</td>
+      <td>${esc(r.sleep_hm || '—')}</td>
+      <td>${r.deep_min != null && r.deep_min > 0 ? Math.round(r.deep_min) + 'm' : '—'}</td>
+      <td>${r.weight_kg != null ? r.weight_kg.toFixed(1) : '—'}</td>
+      <td>${r.steps != null ? r.steps.toLocaleString() : '—'}</td>
+      <td>${r.rhr_bpm != null ? Math.round(r.rhr_bpm) : '—'}</td>
+      <td>${r.hrv_ms != null ? r.hrv_ms.toFixed(0) : '—'}</td>
+    </tr>`).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="container">
+      <div class="header">
+        <div>
+          <div class="eyebrow">PULSE · 每日健康详情页</div>
+          <div class="title">${esc(data.date_zh)}</div>
+        </div>
+        <div class="header-right">
+          <span class="pill ${stCls}"><span class="dot"></span>${esc(a.status_tag)}</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">昨晚睡眠</span>
+            <span class="panel-meta">${sl.efficiency_pct != null ? '效率 ' + sl.efficiency_pct.toFixed(1) + '%' : ''}</span>
+          </div>
+          <div class="hero-num">${sleepNumHtml}</div>
+          <div class="subrow">${slDeltaChip}<span>${esc(slWin)}</span></div>
+          ${stageHtml}
+          <div class="chart-wrap">
+            <div class="chart-head"><span>近 7 天睡眠时长（点击查看）</span><span>虚线 7.5h</span></div>
+            ${renderSleepBars(s.sleeps_7d)}
+            <div class="chart-tip" id="sleep-tip"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">最新体重</span>
+            <span class="panel-meta">${esc(wMeta)}</span>
+          </div>
+          <div class="hero-num">${weightNumHtml}</div>
+          <div class="subrow">${wDeltaChip}</div>
+          <div class="subrow">${bfChip}<span>${esc(ma7Text)}</span></div>
+          <div class="chart-wrap">
+            <div class="chart-head"><span>近 90 天走势（点击节点）</span><span>${esc(peakDiff)}</span></div>
+            ${renderWeightChart(s.weights_90d)}
+            <div class="chart-tip" id="weight-tip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">昨日步数与全类型运动</span>
+          <span class="panel-meta">昨日 ${esc((act.yesterday_date||'').slice(5))}${stAvg != null ? ' · 7日均 ' + stAvg.toLocaleString() + ' 步' : ''}</span>
+        </div>
+        <div class="hero-num" style="font-size:38px;">${ySteps != null ? Number(ySteps).toLocaleString() : '暂未同步'}<span class="hero-unit">步</span></div>
+        <div class="subrow">${stDeltaChip}${todayStepsBadge}<span>活动 ${daily.active_kcal != null ? Math.round(daily.active_kcal)+' kcal' : '—'} · 锻炼 ${daily.exercise_min != null ? Math.round(daily.exercise_min)+'m' : '—'}</span></div>
+        <div class="chart-wrap">
+          <div class="chart-head"><span>近 7 天每日步数（蓝=昨日 · 青=今日 · 点击查看）</span><span>虚线 8,000 步</span></div>
+          ${renderStepsBars(s.matrix_7d, act.yesterday_date)}
+          <div class="chart-tip" id="steps-tip"></div>
+        </div>
+        ${workoutsHtml}
+        ${recentWkHtml}
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">核心数据解读</span>
+          <span class="panel-meta">对比个人 7 / 90 天基线</span>
+        </div>
+        <div class="insight-list">${insHtml}</div>
+      </div>
+
+      <div class="action-card">
+        <div class="action-eyebrow">TODAY'S ACTION · 今日 1 条建议</div>
+        <div class="action-text">${mdBold(a.action_text)}</div>
+      </div>
+
+      <div class="grid-3">${vitalsHtml}</div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">近 7 天逐日对照</span>
+          <span class="panel-meta">最新在上</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日期</th><th>睡眠</th><th>深睡</th><th>体重kg</th><th>步数</th><th>RHR</th><th>HRV</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>本地端到端 AES-GCM 解密 · 仅保留近 7 份滚动页</span>
+        <span>脉搏 Pulse</span>
+      </div>
+    </div>`;
+
+  // Bind interactive tooltips
+  const sTip = document.getElementById('sleep-tip');
+  document.querySelectorAll('.sbar').forEach(el => {
+    const show = () => { if (sTip) sTip.textContent = el.getAttribute('data-tip') || ''; };
+    el.addEventListener('click', show);
+    el.addEventListener('mouseenter', show);
+  });
+  const wTip = document.getElementById('weight-tip');
+  document.querySelectorAll('.wdot').forEach(el => {
+    const show = () => { if (wTip) wTip.textContent = el.getAttribute('data-tip') || ''; };
+    el.addEventListener('click', show);
+    el.addEventListener('mouseenter', show);
+  });
+  const stTip = document.getElementById('steps-tip');
+  document.querySelectorAll('.stbar').forEach(el => {
+    const show = () => { if (stTip) stTip.textContent = el.getAttribute('data-tip') || ''; };
+    el.addEventListener('click', show);
+    el.addEventListener('mouseenter', show);
+  });
+}
+
+(async () => {
+  try {
+    const hash = location.hash || '';
+    const m = hash.match(/k=([A-Za-z0-9_-]+)/);
+    const cacheKey = 'pulse_k_' + SLUG;
+    let keyStr = m ? m[1] : sessionStorage.getItem(cacheKey);
+    if (!keyStr) {
+      document.getElementById('app').innerHTML = `
+        <div class="lock-screen">
+          <div class="lock-title">私有健康报告已加密</div>
+          <div class="lock-sub">请通过飞书「脉搏 Pulse」卡片底部按钮打开完整访问链接。</div>
+        </div>`;
+      return;
+    }
+    sessionStorage.setItem(cacheKey, keyStr);
+    if (m && history.replaceState) {
+      history.replaceState(null, '', location.pathname);
+    }
+    const keyBytes = b64UrlToBytes(keyStr);
+    const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(IV_B64) },
+      cryptoKey,
+      b64ToBytes(CT_B64)
+    );
+    const data = JSON.parse(new TextDecoder().decode(plainBuf));
+    renderApp(data);
+  } catch (e) {
+    document.getElementById('app').innerHTML = `
+      <div class="lock-screen">
+        <div class="lock-title">访问密钥无效或链接不完整</div>
+        <div class="lock-sub">请返回飞书重新点击卡片底部的完整链接打开。</div>
+      </div>`;
+  }
+})();
+</script>
+</body>
+</html>
